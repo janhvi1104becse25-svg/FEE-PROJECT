@@ -1,0 +1,408 @@
+/* ============================================================
+   Design tokens — change colors/fonts here, they apply everywhere
+   ============================================================ */
+:root {
+  --brand-indigo: #4f46e5;
+  --brand-indigo-dark: #3730a3;
+  --brand-amber: #f59e0b;
+  --bg-page: #f6f6fb;
+  --text-dark: #1f2430;
+  --text-muted: #6b7280;
+
+  /* Nudge Bootstrap's own theme colors (Bootstrap 5.3+ reads these) */
+  --bs-primary: var(--brand-indigo);
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-link-color: var(--brand-indigo);
+  --bs-link-hover-color: var(--brand-indigo-dark);
+  --bs-body-font-family: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-dark);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* ============================================================
+   Animation keyframes — reused all over the app
+   ============================================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
+  50%      { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+}
+
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15); }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Page content fades + rises in every time a page mounts (i.e. every
+   time you navigate to a new route, since the component remounts) */
+.page-fade {
+  animation: fadeInUp 0.45s ease both;
+}
+
+/* Cards higher up in a list animate in slightly before ones lower
+   down -- gives a nice "cascading" feel instead of all popping at once */
+.page-fade .row > [class*='col-'] {
+  animation: fadeInUp 0.45s ease both;
+}
+.page-fade .row > [class*='col-']:nth-child(1) { animation-delay: 0.03s; }
+.page-fade .row > [class*='col-']:nth-child(2) { animation-delay: 0.09s; }
+.page-fade .row > [class*='col-']:nth-child(3) { animation-delay: 0.15s; }
+.page-fade .row > [class*='col-']:nth-child(4) { animation-delay: 0.21s; }
+.page-fade .row > [class*='col-']:nth-child(5) { animation-delay: 0.27s; }
+.page-fade .row > [class*='col-']:nth-child(6) { animation-delay: 0.33s; }
+
+/* Animated gradient text -- used for the sidebar brand heading */
+.brand-gradient-text {
+  background: linear-gradient(90deg, #ffffff, var(--brand-amber), #ffffff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 4s ease-in-out infinite;
+}
+
+/* Buttons follow the brand color, plus a satisfying press + hover lift */
+.btn-primary {
+  background-color: var(--brand-indigo);
+  border-color: var(--brand-indigo);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--brand-indigo-dark);
+  border-color: var(--brand-indigo-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+}
+.btn-primary:active {
+  transform: translateY(0) scale(0.97);
+}
+.btn-outline-primary {
+  color: var(--brand-indigo);
+  border-color: var(--brand-indigo);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.btn-outline-primary:hover {
+  background-color: var(--brand-indigo);
+  border-color: var(--brand-indigo);
+  transform: translateY(-2px);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+
+/* ============================================================
+   Auth pages (Login / Register / Forgot Password)
+   ============================================================ */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #eef0ff 0%, #f6f6fb 55%, #fef3e2 100%);
+}
+
+/* Soft decorative shapes, purely CSS -- no image files needed.
+   They also drift slowly, so the page never feels static. */
+.auth-page::before,
+.auth-page::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: 0.35;
+  z-index: 0;
+  animation: floatY 6s ease-in-out infinite;
+}
+.auth-page::before {
+  width: 320px;
+  height: 320px;
+  background: var(--brand-indigo);
+  top: -120px;
+  left: -100px;
+}
+.auth-page::after {
+  width: 260px;
+  height: 260px;
+  background: var(--brand-amber);
+  bottom: -100px;
+  right: -80px;
+  animation-delay: 1.5s;
+}
+
+.auth-card {
+  max-width: 420px;
+  width: 100%;
+  margin: 24px;
+  position: relative;
+  z-index: 1;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(55, 48, 163, 0.14);
+  animation: fadeInUp 0.5s ease both;
+}
+
+/* Login page only: real background photo instead of the gradient.
+   The gradient after the comma is a FALLBACK -- if login-bg.jpg is
+   missing or fails to load, you'll see this gradient instead of a
+   blank white page, which makes it obvious the image path is wrong. */
+.login-page {
+  background: url('/login-bg.jpg') center/cover no-repeat,
+    linear-gradient(160deg, #4f46e5 0%, #3730a3 100%);
+}
+
+/* Dark overlay so the white text/card stays readable over any photo */
+.login-page::before,
+.login-page::after {
+  content: none; /* cancel the gradient blobs on this page, photo is enough */
+}
+.login-page-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 17, 30, 0.35);
+  z-index: 0;
+}
+
+/* Translucent "glass" card -- see-through so the photo shows behind it */
+.auth-card-glass {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* Text inside the glass card needs to be light, since the photo behind
+   it can be dark or light depending on the image */
+.auth-card-glass,
+.auth-card-glass .form-label,
+.auth-card-glass p,
+.auth-card-glass a {
+  color: #fff;
+}
+.auth-card-glass .auth-brand {
+  color: #fff;
+  -webkit-text-fill-color: #fff; /* override the gradient-text trick below */
+}
+.auth-card-glass .form-control {
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+.auth-card-glass .form-control:focus {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.5);
+  transform: translateY(-1px);
+}
+.auth-card-glass .text-muted {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.auth-brand {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--brand-indigo-dark);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+/* The little circular logo on auth pages gently bobs up and down,
+   and glows on hover -- purely decorative "alive" touch */
+.auth-card .avatar-fallback {
+  animation: floatY 3s ease-in-out infinite;
+}
+.auth-card .avatar-fallback:hover {
+  animation: spinSlow 0.6s linear;
+}
+
+/* ============================================================
+   Sidebar
+   ============================================================ */
+.sidebar {
+  min-height: 100vh;
+  background: linear-gradient(
+    -45deg,
+    var(--brand-indigo-dark),
+    var(--brand-indigo),
+    #6d28d9,
+    var(--brand-indigo-dark)
+  );
+  background-size: 300% 300%;
+  animation: gradientShift 12s ease infinite;
+}
+
+.sidebar h5 {
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+.sidebar a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.sidebar a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  transform: translateX(6px);
+}
+
+.sidebar a.active {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--brand-amber);
+}
+
+/* Little unread-count bubble next to Notifications */
+.sidebar-badge {
+  background: var(--brand-amber);
+  color: #1f2430;
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  animation: badgePulse 1.6s ease-in-out infinite;
+}
+
+/* ============================================================
+   Navbar avatar glow
+   ============================================================ */
+.avatar-glow {
+  animation: pulseGlow 2.4s ease-in-out infinite;
+}
+
+/* ============================================================
+   Dashboard cards
+   ============================================================ */
+.stat-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(31, 36, 48, 0.06);
+  border-left: 4px solid transparent;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(31, 36, 48, 0.14);
+}
+
+/* Color-code stat cards by what they represent (set via className) */
+.stat-card.accent-indigo { border-left-color: var(--brand-indigo); }
+.stat-card.accent-amber { border-left-color: var(--brand-amber); }
+.stat-card.accent-green { border-left-color: #16a34a; }
+
+/* Badges get a tiny pop-in + hover bounce, feels a bit more alive
+   than static Bootstrap badges */
+.badge {
+  transition: transform 0.15s ease;
+}
+.badge:hover {
+  transform: scale(1.12);
+}
+
+.avatar-fallback {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-indigo), var(--brand-amber));
+  background-size: 200% 200%;
+  animation: gradientShift 5s ease infinite;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.6rem;
+  transition: transform 0.2s ease;
+}
+
+.avatar-fallback:hover {
+  transform: scale(1.08);
+}
+
+.avatar-fallback.small {
+  width: 36px;
+  height: 36px;
+  font-size: 0.9rem;
+}
+
+/* Table rows in Admin/Chat etc get a subtle hover highlight + slide */
+.table tbody tr {
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.table tbody tr:hover {
+  background-color: rgba(79, 70, 229, 0.05);
+}
+
+/* Nav tabs (used on Friends / Exchanges pages) get an animated
+   underline instead of the plain Bootstrap default */
+.nav-tabs .nav-link {
+  border: none;
+  color: var(--text-muted);
+  position: relative;
+  transition: color 0.2s ease;
+}
+.nav-tabs .nav-link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand-indigo);
+  transition: left 0.25s ease, right 0.25s ease;
+}
+.nav-tabs .nav-link.active {
+  color: var(--brand-indigo);
+  font-weight: 600;
+  background: none;
+}
+.nav-tabs .nav-link.active::after {
+  left: 0;
+  right: 0;
+}
