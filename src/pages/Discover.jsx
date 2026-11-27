@@ -1,12 +1,25 @@
 import { useState } from 'react'
 import DashboardLayout from '../components/DashboardLayout'
-import { mockStudents } from '../data/mockData'
+import PageState from '../components/PageState'
+import { useToast } from '../components/Toast'
+import useAsync from '../hooks/useAsync'
+import useDebounce from '../hooks/useDebounce'
+import { fetchStudents } from '../services/mockService'
 
 export default function Discover() {
   const [query, setQuery] = useState('')
+  const [sentIds, setSentIds] = useState([])
+  const debouncedQuery = useDebounce(query, 300)
+  const toast = useToast()
+  const { data, loading, error, reload } = useAsync(fetchStudents)
 
-  const filtered = mockStudents.filter((s) =>
-    (s.name + s.teaches.join(' ')).toLowerCase().includes(query.toLowerCase())
+  const addFriend = (student) => {
+    setSentIds((ids) => [...ids, student.id])
+    toast.success(`Friend request sent to ${student.name}`)
+  }
+
+  const filtered = (data || []).filter((s) =>
+    (s.name + s.teaches.join(' ')).toLowerCase().includes(debouncedQuery.trim().toLowerCase())
   )
 
   return (
@@ -20,6 +33,7 @@ export default function Discover() {
         onChange={(e) => setQuery(e.target.value)}
       />
 
+      <PageState loading={loading} error={error} onRetry={reload} loadingLabel="Finding students...">
       <div className="row g-3">
         {filtered.map((student) => (
           <div className="col-md-4" key={student.id}>
@@ -36,8 +50,12 @@ export default function Discover() {
                 ))}
               </div>
               <div className="small mb-2">⭐ {student.rating}</div>
-              <button className="btn btn-outline-primary btn-sm">
-                Add Friend
+              <button
+                className="btn btn-outline-primary btn-sm"
+                disabled={sentIds.includes(student.id)}
+                onClick={() => addFriend(student)}
+              >
+                {sentIds.includes(student.id) ? 'Request Sent' : 'Add Friend'}
               </button>
             </div>
           </div>
@@ -47,6 +65,7 @@ export default function Discover() {
           <p className="text-muted">No students match your search.</p>
         )}
       </div>
+      </PageState>
     </DashboardLayout>
   )
 }

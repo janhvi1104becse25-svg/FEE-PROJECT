@@ -1,43 +1,75 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import InputField from '../components/InputField'
+import { useToast } from '../components/Toast'
+import useForm from '../hooks/useForm'
+import { simulate } from '../services/mockService'
+import {
+  compose,
+  required,
+  email,
+  minLength,
+  maxLength,
+  pattern,
+  matchesField,
+  MIN_PASSWORD_LENGTH
+} from '../utils/validators'
+
+const schema = {
+  name: compose(
+    required('Full name'),
+    minLength(2, 'Full name'),
+    maxLength(50, 'Full name'),
+    pattern(/^[A-Za-z][A-Za-z .'-]*$/, 'Name can only contain letters and spaces')
+  ),
+  rollNumber: compose(
+    required('Roll number'),
+    pattern(/^[A-Za-z0-9]{5,15}$/, 'Roll number must be 5-15 letters/numbers, no spaces')
+  ),
+  email: compose(required('Email'), email()),
+  password: compose(
+    required('Password'),
+    minLength(MIN_PASSWORD_LENGTH, 'Password'),
+    pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/, 'Password must contain at least one letter and one number')
+  ),
+  confirmPassword: compose(
+    required('Confirm password'),
+    matchesField('password', 'Passwords do not match')
+  )
+}
 
 export default function Register() {
   const navigate = useNavigate()
-  const [form, setForm] = useState({
-    name: '',
-    rollNumber: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  })
+  const toast = useToast()
+  const { values, errors, handleChange, handleBlur, handleSubmit } = useForm(
+    { name: '', rollNumber: '', email: '', password: '', confirmPassword: '' },
+    schema
+  )
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
+  const onValid = async () => {
     setError('')
-
-    if (Object.values(form).some((v) => !v)) {
-      setError('Please fill in all fields.')
-      return
-    }
-
-    if (form.password !== form.confirmPassword) {
-      setError('Passwords do not match.')
-      return
-    }
-
     setLoading(true)
-    // TODO: replace with real API call once backend is ready
-    setTimeout(() => {
-      setLoading(false)
+    try {
+      // TODO: replace with real API call once backend is ready
+      await simulate(() => true, 700)
+      toast.success('Account created! Please log in.')
       navigate('/login')
-    }, 600)
+    } catch (err) {
+      setError(err.message)
+      toast.error('Registration failed. Please try again.')
+      setLoading(false)
+    }
   }
+
+  const fieldProps = (name) => ({
+    name,
+    value: values[name],
+    onChange: handleChange,
+    onBlur: handleBlur,
+    error: errors[name]
+  })
 
   return (
     <div className="auth-page">
@@ -49,65 +81,26 @@ export default function Register() {
 
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
-          <form onSubmit={handleSubmit}>
-            <div className="mb-3">
-              <label className="form-label">Full Name</label>
-              <input
-                name="name"
-                className="form-control"
-                value={form.name}
-                onChange={handleChange}
-              />
-            </div>
+          <form onSubmit={handleSubmit(onValid)} noValidate>
+            <InputField label="Full Name" autoComplete="name" {...fieldProps('name')} />
+            <InputField label="Roll Number" {...fieldProps('rollNumber')} />
+            <InputField label="College Email" type="email" autoComplete="email" {...fieldProps('email')} />
+            <InputField
+              label="Password"
+              type="password"
+              autoComplete="new-password"
+              helpText={`At least ${MIN_PASSWORD_LENGTH} characters, with a letter and a number`}
+              {...fieldProps('password')}
+            />
+            <InputField
+              label="Confirm Password"
+              type="password"
+              autoComplete="new-password"
+              {...fieldProps('confirmPassword')}
+            />
 
-            <div className="mb-3">
-              <label className="form-label">Roll Number</label>
-              <input
-                name="rollNumber"
-                className="form-control"
-                value={form.rollNumber}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label">College Email</label>
-              <input
-                type="email"
-                name="email"
-                className="form-control"
-                value={form.email}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label">Password</label>
-              <input
-                type="password"
-                name="password"
-                className="form-control"
-                value={form.password}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label">Confirm Password</label>
-              <input
-                type="password"
-                name="confirmPassword"
-                className="form-control"
-                value={form.confirmPassword}
-                onChange={handleChange}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="btn btn-primary w-100"
-              disabled={loading}
-            >
+            <button type="submit" className="btn btn-primary w-100" disabled={loading}>
+              {loading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
               {loading ? 'Creating account...' : 'Register'}
             </button>
           </form>

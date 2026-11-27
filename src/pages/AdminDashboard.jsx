@@ -1,11 +1,34 @@
 import { useState } from 'react'
 import DashboardLayout from '../components/DashboardLayout'
-import { mockAdminUsers, mockAdminStats } from '../data/mockData'
+import { ConfirmModal } from '../components/Modal'
+import PageState from '../components/PageState'
+import { useToast } from '../components/Toast'
+import useAsync from '../hooks/useAsync'
+import { fetchAdmin } from '../services/mockService'
 
 export default function AdminDashboard() {
-  const [users, setUsers] = useState(mockAdminUsers)
+  const { data, loading, error, reload } = useAsync(fetchAdmin)
 
-  const toggleSuspend = (id) => {
+  return (
+    <DashboardLayout>
+      <h4 className="mb-4">Admin Dashboard</h4>
+      <PageState loading={loading} error={error} onRetry={reload} loadingLabel="Loading admin data...">
+        {data && <AdminContent initialUsers={data.users} mockAdminStats={data.stats} />}
+      </PageState>
+    </DashboardLayout>
+  )
+}
+
+function AdminContent({ initialUsers, mockAdminStats }) {
+  const toast = useToast()
+  const [users, setUsers] = useState(initialUsers)
+  const [toDelete, setToDelete] = useState(null)
+
+  const toggleSuspend = (user) => {
+    const id = user.id
+    toast.success(
+      user.status === 'active' ? `${user.name} suspended` : `${user.name} reactivated`
+    )
     setUsers(
       users.map((u) =>
         u.id === id
@@ -15,14 +38,14 @@ export default function AdminDashboard() {
     )
   }
 
-  const deleteUser = (id) => {
-    setUsers(users.filter((u) => u.id !== id))
+  const confirmDelete = () => {
+    setUsers(users.filter((u) => u.id !== toDelete.id))
+    toast.success(`${toDelete.name} deleted`)
+    setToDelete(null)
   }
 
   return (
-    <DashboardLayout>
-      <h4 className="mb-4">Admin Dashboard</h4>
-
+    <>
       <div className="row g-3 mb-4">
         <div className="col-md-3">
           <div className="card stat-card p-3">
@@ -78,13 +101,13 @@ export default function AdminDashboard() {
                 <td className="text-end">
                   <button
                     className="btn btn-sm btn-outline-secondary me-2"
-                    onClick={() => toggleSuspend(u.id)}
+                    onClick={() => toggleSuspend(u)}
                   >
                     {u.status === 'active' ? 'Suspend' : 'Reactivate'}
                   </button>
                   <button
                     className="btn btn-sm btn-outline-danger"
-                    onClick={() => deleteUser(u.id)}
+                    onClick={() => setToDelete(u)}
                   >
                     Delete
                   </button>
@@ -94,6 +117,15 @@ export default function AdminDashboard() {
           </tbody>
         </table>
       </div>
-    </DashboardLayout>
+
+      <ConfirmModal
+        show={Boolean(toDelete)}
+        title="Delete user?"
+        message={toDelete ? `Permanently delete ${toDelete.name} (${toDelete.email})?` : ''}
+        confirmLabel="Delete user"
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
+    </>
   )
 }

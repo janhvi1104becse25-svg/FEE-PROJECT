@@ -1,15 +1,31 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import InputField from '../components/InputField'
+import { useToast } from '../components/Toast'
+import useForm from '../hooks/useForm'
+import { simulate } from '../services/mockService'
+import { compose, required, email } from '../utils/validators'
+
+const schema = { email: compose(required('Email'), email()) }
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState('')
+  const toast = useToast()
+  const { values, errors, handleChange, handleBlur, handleSubmit } = useForm({ email: '' }, schema)
   const [sent, setSent] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (!email) return
-    // TODO: call backend to trigger EmailJS reset email
-    setSent(true)
+  const onValid = async () => {
+    setLoading(true)
+    try {
+      // TODO: call backend to trigger EmailJS reset email
+      await simulate(() => true, 700)
+      setSent(true)
+      toast.success('Reset link sent. Check your email.')
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -22,21 +38,22 @@ export default function ForgotPassword() {
 
           {sent ? (
             <div className="alert alert-success">
-              If an account exists for {email}, a reset link has been sent.
+              If an account exists for {values.email}, a reset link has been sent.
             </div>
           ) : (
-            <form onSubmit={handleSubmit}>
-              <div className="mb-3">
-                <label className="form-label">College Email</label>
-                <input
-                  type="email"
-                  className="form-control"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <button type="submit" className="btn btn-primary w-100">
-                Send Reset Link
+            <form onSubmit={handleSubmit(onValid)} noValidate>
+              <InputField
+                label="College Email"
+                type="email"
+                name="email"
+                value={values.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={errors.email}
+              />
+              <button type="submit" className="btn btn-primary w-100" disabled={loading}>
+                {loading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
+                {loading ? 'Sending...' : 'Send Reset Link'}
               </button>
             </form>
           )}

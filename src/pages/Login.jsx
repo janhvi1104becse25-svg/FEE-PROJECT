@@ -1,5 +1,16 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import InputField from '../components/InputField'
+import { useToast } from '../components/Toast'
+import useForm from '../hooks/useForm'
+import { simulate } from '../services/mockService'
+import {
+  compose,
+  required,
+  email,
+  minLength,
+  MIN_PASSWORD_LENGTH
+} from '../utils/validators'
 
 // Turns "aditi.sharma@college.edu" into "Aditi Sharma"
 function emailToName(email) {
@@ -11,9 +22,21 @@ function emailToName(email) {
     .join(' ')
 }
 
+const schema = {
+  email: compose(required('Email'), email()),
+  password: compose(
+    required('Password'),
+    minLength(MIN_PASSWORD_LENGTH, 'Password')
+  )
+}
+
 export default function Login() {
   const navigate = useNavigate()
-  const [form, setForm] = useState({ email: '', password: '' })
+  const toast = useToast()
+  const { values, errors, handleChange, handleBlur, handleSubmit } = useForm(
+    { email: '', password: '' },
+    schema
+  )
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const emailInputRef = useRef(null)
@@ -28,29 +51,24 @@ export default function Login() {
     }
   }, [])
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
+  const onValid = async (form) => {
     setError('')
-
-    if (!form.email || !form.password) {
-      setError('Please enter both email and password.')
-      return
-    }
-
     setLoading(true)
-    // TODO: replace with real API call once backend is ready
-    setTimeout(() => {
-      // Remember who logged in, so other pages can show this instead
-      // of the always-the-same mock user details.
-      localStorage.setItem('loggedInName', emailToName(form.email))
-      localStorage.setItem('loggedInEmail', form.email)
-      setLoading(false)
+    try {
+      // TODO: replace with real API call once backend is ready
+      await simulate(() => {
+        // Remember who logged in, so other pages can show this instead
+        // of the always-the-same mock user details.
+        localStorage.setItem('loggedInName', emailToName(form.email.trim()))
+        localStorage.setItem('loggedInEmail', form.email.trim())
+      }, 600)
+      toast.success(`Welcome back, ${emailToName(form.email.trim()).split(' ')[0]}!`)
       navigate('/dashboard')
-    }, 600)
+    } catch (err) {
+      setError(err.message)
+      toast.error('Login failed. Please try again.')
+      setLoading(false)
+    }
   }
 
   return (
@@ -64,29 +82,29 @@ export default function Login() {
 
           {error && <div className="alert alert-danger py-2">{error}</div>}
 
-          <form onSubmit={handleSubmit}>
-            <div className="mb-3">
-              <label className="form-label">College Email</label>
-              <input
-                type="email"
-                name="email"
-                className="form-control"
-                value={form.email}
-                onChange={handleChange}
-                ref={emailInputRef}
-              />
-            </div>
+          <form onSubmit={handleSubmit(onValid)} noValidate>
+            <InputField
+              label="College Email"
+              type="email"
+              name="email"
+              value={values.email}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={errors.email}
+              ref={emailInputRef}
+              autoComplete="email"
+            />
 
-            <div className="mb-3">
-              <label className="form-label">Password</label>
-              <input
-                type="password"
-                name="password"
-                className="form-control"
-                value={form.password}
-                onChange={handleChange}
-              />
-            </div>
+            <InputField
+              label="Password"
+              type="password"
+              name="password"
+              value={values.password}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={errors.password}
+              autoComplete="current-password"
+            />
 
             <div className="d-flex justify-content-between mb-3">
               <Link to="/forgot-password" className="small">
@@ -99,6 +117,7 @@ export default function Login() {
               className="btn btn-primary w-100"
               disabled={loading}
             >
+              {loading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
               {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>

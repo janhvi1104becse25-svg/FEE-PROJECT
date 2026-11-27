@@ -110,13 +110,28 @@ export const mockExchanges = {
   ]
 }
 
+// Skills other students teach. `type` and `level` drive the Browse filters,
+// `createdAt` drives the "Newest" sort. teacherId 1 = the logged-in mock user.
 export const mockAllSkills = [
-  { id: 1, name: 'React.js', category: 'Frontend', taughtBy: 3 },
-  { id: 2, name: 'Node.js', category: 'Backend', taughtBy: 2 },
-  { id: 3, name: 'MySQL', category: 'Database', taughtBy: 1 },
-  { id: 4, name: 'Python', category: 'Programming', taughtBy: 4 },
-  { id: 5, name: 'UI Design', category: 'Design', taughtBy: 2 }
+  { id: 1, name: 'React.js', category: 'Frontend', type: 'Technical', level: 'Advanced', teacherId: 1, teacher: 'Aditi Sharma', createdAt: '2026-10-20', description: 'Build component-based UIs with hooks and routing.' },
+  { id: 2, name: 'Node.js', category: 'Backend', type: 'Technical', level: 'Intermediate', teacherId: 2, teacher: 'Rohan Verma', createdAt: '2026-10-18', description: 'Server-side JavaScript, REST APIs and npm.' },
+  { id: 3, name: 'Express.js', category: 'Backend', type: 'Technical', level: 'Intermediate', teacherId: 2, teacher: 'Rohan Verma', createdAt: '2026-10-12', description: 'Routing, middleware and building APIs with Express.' },
+  { id: 4, name: 'MySQL', category: 'Database', type: 'Technical', level: 'Beginner', teacherId: 3, teacher: 'Simran Kaur', createdAt: '2026-10-15', description: 'Tables, joins and writing your first queries.' },
+  { id: 5, name: 'Data Structures', category: 'Programming', type: 'Academic', level: 'Advanced', teacherId: 3, teacher: 'Simran Kaur', createdAt: '2026-10-02', description: 'Trees, graphs and problem solving for placements.' },
+  { id: 6, name: 'Python', category: 'Programming', type: 'Technical', level: 'Intermediate', teacherId: 4, teacher: 'Karan Mehta', createdAt: '2026-10-22', description: 'Python fundamentals, scripting and libraries.' },
+  { id: 7, name: 'Machine Learning', category: 'AI / ML', type: 'Technical', level: 'Advanced', teacherId: 4, teacher: 'Karan Mehta', createdAt: '2026-09-28', description: 'Supervised learning and model evaluation basics.' },
+  { id: 8, name: 'UI Design', category: 'Design', type: 'Creative', level: 'Intermediate', teacherId: 1, teacher: 'Aditi Sharma', createdAt: '2026-10-10', description: 'Layout, colour and typography for clean interfaces.' },
+  { id: 9, name: 'Figma Prototyping', category: 'Design', type: 'Creative', level: 'Beginner', teacherId: 5, teacher: 'Priya Nair', createdAt: '2026-10-21', description: 'Wireframes and clickable prototypes in Figma.' },
+  { id: 10, name: 'Public Speaking', category: 'Communication', type: 'Soft Skill', level: 'Intermediate', teacherId: 5, teacher: 'Priya Nair', createdAt: '2026-09-20', description: 'Confident presentations and handling Q&A.' },
+  { id: 11, name: 'Video Editing', category: 'Media', type: 'Creative', level: 'Beginner', teacherId: 6, teacher: 'Arjun Rao', createdAt: '2026-10-05', description: 'Cutting, transitions and exporting for social media.' },
+  { id: 12, name: 'AutoCAD Basics', category: 'Engineering', type: 'Academic', level: 'Beginner', teacherId: 6, teacher: 'Arjun Rao', createdAt: '2026-09-15', description: '2D drafting commands and drawing setup.' },
+  { id: 13, name: 'Resume Writing', category: 'Career', type: 'Soft Skill', level: 'Beginner', teacherId: 5, teacher: 'Priya Nair', createdAt: '2026-10-08', description: 'ATS-friendly resumes and LinkedIn tips.' },
+  { id: 14, name: 'Git & GitHub', category: 'Tools', type: 'Technical', level: 'Beginner', teacherId: 2, teacher: 'Rohan Verma', createdAt: '2026-10-24', description: 'Branches, pull requests and team workflows.' },
+  { id: 15, name: 'Engineering Mathematics', category: 'Mathematics', type: 'Academic', level: 'Advanced', teacherId: 3, teacher: 'Simran Kaur', createdAt: '2026-09-10', description: 'Calculus and linear algebra exam prep.' }
 ]
+
+export const SKILL_TYPES = ['Technical', 'Creative', 'Academic', 'Soft Skill']
+export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 
 export const mockAdminUsers = [
   { id: 1, name: 'Aditi Sharma', email: 'aditi.sharma@college.edu', status: 'active' },

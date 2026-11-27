@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../components/DashboardLayout'
-import { mockUser } from '../data/mockData'
+import PageState from '../components/PageState'
+import useAsync from '../hooks/useAsync'
+import { fetchProfile } from '../services/mockService'
 import { getDisplayName, getDisplayEmail, getInitials } from '../utils/authUser'
 
 export default function Profile() {
+  const { data: mockUser, loading, error, reload } = useAsync(fetchProfile)
   const name = getDisplayName()
   const email = getDisplayEmail()
 
@@ -16,6 +19,9 @@ export default function Profile() {
         </Link>
       </div>
 
+      <PageState loading={loading} error={error} onRetry={reload} loadingLabel="Loading profile...">
+        {mockUser && (
+          <>
       <div className="card stat-card p-4 mb-4">
         <div className="d-flex gap-3 align-items-center mb-3">
           <div className="avatar-fallback">{getInitials(name)}</div>
@@ -66,6 +72,9 @@ export default function Profile() {
           ))}
         </div>
       </div>
+          </>
+        )}
+      </PageState>
     </DashboardLayout>
   )
 }

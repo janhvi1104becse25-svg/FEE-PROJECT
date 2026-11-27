@@ -1,7 +1,10 @@
 import Sidebar from './Sidebar'
 import Navbar from './Navbar'
+import useLiveNotifications from '../hooks/useLiveNotifications'
 
 export default function DashboardLayout({ children }) {
+  useLiveNotifications() // live toasts from the Java backend on every page
+
   return (
     <div className="d-flex">
       <aside style={{ width: '240px' }}>

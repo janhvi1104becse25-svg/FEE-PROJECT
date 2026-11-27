@@ -1,10 +1,25 @@
 import { useState } from 'react'
 import DashboardLayout from '../components/DashboardLayout'
-import { mockConversations } from '../data/mockData'
+import PageState from '../components/PageState'
+import useAsync from '../hooks/useAsync'
+import { fetchConversations } from '../services/mockService'
 
 export default function Chat() {
-  const [conversations, setConversations] = useState(mockConversations)
-  const [activeId, setActiveId] = useState(mockConversations[0]?.id)
+  const { data, loading, error, reload } = useAsync(fetchConversations)
+
+  return (
+    <DashboardLayout>
+      <h4 className="mb-3">Chat</h4>
+      <PageState loading={loading} error={error} onRetry={reload} loadingLabel="Loading conversations...">
+        {data && <ChatWindow initial={data} />}
+      </PageState>
+    </DashboardLayout>
+  )
+}
+
+function ChatWindow({ initial }) {
+  const [conversations, setConversations] = useState(initial)
+  const [activeId, setActiveId] = useState(initial[0]?.id)
   const [draft, setDraft] = useState('')
 
   const active = conversations.find((c) => c.id === activeId)
@@ -37,9 +52,7 @@ export default function Chat() {
   }
 
   return (
-    <DashboardLayout>
-      <h4 className="mb-3">Chat</h4>
-
+    <>
       <div className="card stat-card" style={{ height: '65vh' }}>
         <div className="d-flex h-100">
           <div
@@ -119,6 +132,6 @@ export default function Chat() {
           </div>
         </div>
       </div>
-    </DashboardLayout>
+    </>
   )
 }

@@ -1,5 +1,6 @@
+import { useSyncExternalStore } from 'react'
 import { NavLink } from 'react-router-dom'
-import { mockNotifications } from '../data/mockData'
+import { getState, subscribe, unreadCount } from '../services/notificationStore'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -14,9 +15,9 @@ const links = [
   { to: '/admin', label: 'Admin' }
 ]
 
-const unreadCount = mockNotifications.filter((n) => !n.read).length
-
 export default function Sidebar() {
+  const unread = unreadCount(useSyncExternalStore(subscribe, getState))
+
   return (
     <div className="sidebar p-3">
       <h5 className="brand-gradient-text mb-4">Skill Exchange</h5>
@@ -28,8 +29,8 @@ export default function Sidebar() {
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             <span>{link.label}</span>
-            {link.to === '/notifications' && unreadCount > 0 && (
-              <span className="sidebar-badge">{unreadCount}</span>
+            {link.to === '/notifications' && unread > 0 && (
+              <span className="sidebar-badge">{unread}</span>
             )}
           </NavLink>
         ))}

@@ -1,38 +1,57 @@
 import { useState } from 'react'
 import DashboardLayout from '../components/DashboardLayout'
-import {
-  mockFriends,
-  mockFriendRequests,
-  mockSuggestedStudents
-} from '../data/mockData'
+import { ConfirmModal } from '../components/Modal'
+import PageState from '../components/PageState'
+import { useToast } from '../components/Toast'
+import useAsync from '../hooks/useAsync'
+import { fetchFriends } from '../services/mockService'
 
 export default function Friends() {
-  const [tab, setTab] = useState('friends')
-  const [friends, setFriends] = useState(mockFriends)
-  const [requests, setRequests] = useState(mockFriendRequests)
-  const [suggested, setSuggested] = useState(mockSuggestedStudents)
-  const [sentIds, setSentIds] = useState([])
-
-  const acceptRequest = (req) => {
-    setFriends([...friends, { id: req.id, name: req.name, branch: req.branch }])
-    setRequests(requests.filter((r) => r.id !== req.id))
-  }
-
-  const rejectRequest = (id) => {
-    setRequests(requests.filter((r) => r.id !== id))
-  }
-
-  const removeFriend = (id) => {
-    setFriends(friends.filter((f) => f.id !== id))
-  }
-
-  const sendRequest = (id) => {
-    setSentIds([...sentIds, id])
-  }
+  const { data, loading, error, reload } = useAsync(fetchFriends)
 
   return (
     <DashboardLayout>
       <h4 className="mb-3">Friends</h4>
+      <PageState loading={loading} error={error} onRetry={reload} loadingLabel="Loading friends...">
+        {data && <FriendsContent initial={data} />}
+      </PageState>
+    </DashboardLayout>
+  )
+}
+
+function FriendsContent({ initial }) {
+  const toast = useToast()
+  const [tab, setTab] = useState('friends')
+  const [friends, setFriends] = useState(initial.friends)
+  const [requests, setRequests] = useState(initial.requests)
+  const [suggested] = useState(initial.suggested)
+  const [sentIds, setSentIds] = useState([])
+  const [toRemove, setToRemove] = useState(null)
+
+  const acceptRequest = (req) => {
+    setFriends([...friends, { id: req.id, name: req.name, branch: req.branch }])
+    setRequests(requests.filter((r) => r.id !== req.id))
+    toast.success(`You are now friends with ${req.name}`)
+  }
+
+  const rejectRequest = (req) => {
+    setRequests(requests.filter((r) => r.id !== req.id))
+    toast.info(`Request from ${req.name} declined`)
+  }
+
+  const confirmRemoveFriend = () => {
+    setFriends(friends.filter((f) => f.id !== toRemove.id))
+    toast.success(`${toRemove.name} removed from friends`)
+    setToRemove(null)
+  }
+
+  const sendRequest = (student) => {
+    setSentIds([...sentIds, student.id])
+    toast.success(`Friend request sent to ${student.name}`)
+  }
+
+  return (
+    <>
 
       <ul className="nav nav-tabs mb-4">
         <li className="nav-item">
@@ -72,7 +91,7 @@ export default function Friends() {
                 </div>
                 <button
                   className="btn btn-sm btn-outline-danger"
-                  onClick={() => removeFriend(f.id)}
+                  onClick={() => setToRemove(f)}
                 >
                   Remove
                 </button>
@@ -101,7 +120,7 @@ export default function Friends() {
                   </button>
                   <button
                     className="btn btn-sm btn-outline-secondary"
-                    onClick={() => rejectRequest(r.id)}
+                    onClick={() => rejectRequest(r)}
                   >
                     Reject
                   </button>
@@ -125,7 +144,7 @@ export default function Friends() {
                 <button
                   className="btn btn-sm btn-outline-primary"
                   disabled={sentIds.includes(s.id)}
-                  onClick={() => sendRequest(s.id)}
+                  onClick={() => sendRequest(s)}
                 >
                   {sentIds.includes(s.id) ? 'Request Sent' : 'Add Friend'}
                 </button>
@@ -134,6 +153,15 @@ export default function Friends() {
           ))}
         </div>
       )}
-    </DashboardLayout>
+
+      <ConfirmModal
+        show={Boolean(toRemove)}
+        title="Remove friend?"
+        message={toRemove ? `Remove ${toRemove.name} from your friends?` : ''}
+        confirmLabel="Remove"
+        onConfirm={confirmRemoveFriend}
+        onCancel={() => setToRemove(null)}
+      />
+    </>
   )
 }

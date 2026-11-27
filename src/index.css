@@ -406,3 +406,50 @@ h1, h2, h3, h4, h5, h6 {
   left: 0;
   right: 0;
 }
+
+/* ============================================================
+   Toasts, modal tweaks, small helpers (CE-2 upgrade)
+   ============================================================ */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.app-toast-container { z-index: 2000; }
+.app-toast { animation: toastIn 0.25s ease-out; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.app-toast-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.modal-content { border: 0; border-radius: 14px; }
+.modal-backdrop.show { opacity: 0.5; }
+.pagination { --bs-pagination-active-bg: var(--brand-indigo); --bs-pagination-active-border-color: var(--brand-indigo); --bs-pagination-color: var(--brand-indigo); }
+.skill-card-desc { min-height: 2.6em; }
+.field-feedback { min-height: 1.5rem; padding-top: 0.15rem; }
+.field-feedback .invalid-feedback { margin-top: 0; }
+
+/* ---- Ratings, leaderboard, badges, suggestions ---- */
+.star-rating { display: inline-flex; gap: 2px; line-height: 1; vertical-align: middle; }
+.star-btn { color: #cfd4dc; background: none; border: 0; padding: 0; line-height: 1; font-size: inherit; }
+button.star-btn { cursor: pointer; }
+.star-btn.on { color: #f5a623; }
+.leaderboard-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; margin-bottom: 6px; }
+.leaderboard-row.is-me { background: rgba(79, 70, 229, 0.08); }
+.leaderboard-rank { width: 28px; text-align: center; font-size: 1.2rem; font-weight: 600; }
+.badge-chip { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid #dee2e6; }
+.badge-chip.earned { background: #fff6e0; border-color: #f5c96b; }
+.badge-chip.locked { color: #8a929c; background: #f4f5f7; }
+.suggest-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: 4px; background: #fff; border: 1px solid #dee2e6; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); list-style: none; padding: 4px; }
+.suggest-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+.suggest-item.active, .suggest-item:hover { background: #eef0ff; }
+.suggest-kind { font-size: 0.7rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.04em; }
+.suggest-wrap { position: relative; z-index: 30; } /* keep the dropdown above the filter row below */
